@@ -1,0 +1,67 @@
+# ==============================================================================
+# Python & Virtual Environments
+# ==============================================================================
+.venv/
+app/.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ==============================================================================
+# Terraform & Infrastructure State / Secrets
+# ==============================================================================
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+*.tfplan
+tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!terraform/terraform.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ==============================================================================
+# Environment, Keys & Cluster Credentials
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig*
+k3s.yaml
+
+# ==============================================================================
+# OS, Editors & Agent Workspace Metadata
+# ==============================================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.agents/

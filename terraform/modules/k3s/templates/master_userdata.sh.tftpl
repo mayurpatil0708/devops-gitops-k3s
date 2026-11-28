@@ -1,0 +1,193 @@
+#!/bin/bash
+set -euo pipefail
+
+K3S_VERSION="${k3s_version}"
+ARGOCD_VERSION="${argocd_version}"
+ECR_REPOSITORY_URL="${ecr_repository_url}"
+ECR_REGISTRY_HOST="${ecr_registry_host}"
+
+# Fetch private IP from instance metadata
+MASTER_PRIVATE_IP=$$(curl -s http://169.254.169.254/latest/meta-data/local-ipv4)
+
+# Log everything to CloudWatch
+exec > >(tee /var/log/user-data.log | logger -t user-data -s 2>/dev/console) 2>&1
+
+echo "Starting k3s master setup..."
+
+# Update system
+apt-get update -y
+apt-get install -y curl wget jq unzip
+
+# Install AWS CLI v2
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip -q awscliv2.zip
+./aws/install
+rm -rf awscliv2.zip aws
+
+# Install CloudWatch Agent
+wget -q https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+dpkg -i -E amazon-cloudwatch-agent.deb
+rm amazon-cloudwatch-agent.deb
+
+# Configure CloudWatch Agent for metrics and logs
+REGION=$$(curl -s http://169.254.169.254/latest/meta-data/placement/region)
+cat > /opt/aws/amazon-cloudwatch-agent/bin/config.json << 'CWAGEOF'
+{
+  "metrics": {
+    "namespace": "CWAgent",
+    "append_dimensions": {
+      "InstanceId": "$${aws:InstanceId}"
+    },
+    "metrics_collected": {
+      "cpu": {
+        "measurement": ["cpu_usage_idle", "cpu_usage_user", "cpu_usage_system"],
+        "metrics_collection_interval": 60,
+        "resources": ["*"]
+      },
+      "disk": {
+        "measurement": ["used_percent"],
+        "metrics_collection_interval": 60,
+        "resources": ["*"]
+      },
+      "mem": {
+        "measurement": ["mem_used_percent"],
+        "metrics_collection_interval": 60
+      }
+    }
+  },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {
+            "file_path": "/var/log/user-data.log",
+            "log_group_name": "/aws/ec2/k3s",
+            "log_stream_name": "{instance_id}/user-data"
+          },
+          {
+            "file_path": "/var/log/syslog",
+            "log_group_name": "/aws/ec2/k3s",
+            "log_stream_name": "{instance_id}/syslog"
+          },
+          {
+            "file_path": "/var/log/k3s.log",
+            "log_group_name": "/aws/ec2/k3s",
+            "log_stream_name": "{instance_id}/k3s"
+          }
+        ]
+      }
+    }
+  }
+}
+CWAGEOF
+
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json
+
+# Install k3s server with TLS SAN for private IP
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="$${K3S_VERSION}" INSTALL_K3S_EXEC="server --tls-san $${MASTER_PRIVATE_IP} --write-kubeconfig-mode 644" sh -
+
+# Wait for k3s to be ready
+while ! kubectl get nodes 2>/dev/null | grep -q "Ready"; do
+  sleep 5
+done
+
+# Get node token for worker join
+NODE_TOKEN=$$(cat /var/lib/rancher/k3s/server/node-token)
+
+# Save node token to SSM Parameter Store for worker to retrieve
+REGION=$$(curl -s http://169.254.169.254/latest/meta-data/placement/region)
+aws ssm put-parameter \
+  --name "/k3s/$${ARGOCD_VERSION}/node-token" \
+  --value "$${NODE_TOKEN}" \
+  --type "SecureString" \
+  --overwrite \
+  --region "$${REGION}"
+
+# Save master private IP to SSM for worker
+aws ssm put-parameter \
+  --name "/k3s/$${ARGOCD_VERSION}/master-ip" \
+  --value "$${MASTER_PRIVATE_IP}" \
+  --type "String" \
+  --overwrite \
+  --region "$${REGION}"
+
+# Install Helm
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash -
+
+# Add ArgoCD Helm repo
+helm repo add argo https://argoproj.github.io/argo-helm
+helm repo update
+
+# Install ArgoCD
+kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
+helm upgrade --install argocd argo/argo-cd \
+  --namespace argocd \
+  --version "$${ARGOCD_VERSION}" \
+  --set server.service.type=ClusterIP \
+  --set controller.resources.limits.cpu=500m \
+  --set controller.resources.limits.memory=512Mi \
+  --set server.resources.limits.cpu=200m \
+  --set server.resources.limits.memory=256Mi \
+  --set repoServer.resources.limits.cpu=200m \
+  --set repoServer.resources.limits.memory=256Mi \
+  --wait --timeout 5m
+
+# Create ECR credentials refresh script with baked-in registry host
+cat > /usr/local/bin/k3s-ecr-refresh.sh << REFRESHSCRIPTEOF
+#!/bin/bash
+set -euo pipefail
+
+ECR_REGISTRY_HOST="${ecr_registry_host}"
+REGION=$$(curl -s http://169.254.169.254/latest/meta-data/placement/region)
+PASSWORD=$$(aws ecr get-login-password --region "$${REGION}")
+
+cat > /etc/rancher/k3s/registries.yaml << REGISTRYEOF
+mirrors:
+  docker.io:
+    endpoint:
+      - "https://registry-1.docker.io"
+configs:
+  "$${ECR_REGISTRY_HOST}":
+    auth:
+      username: "AWS"
+      password: "$${PASSWORD}"
+REGISTRYEOF
+
+# Restart k3s to pick up new credentials
+systemctl restart k3s
+REFRESHSCRIPTEOF
+
+chmod +x /usr/local/bin/k3s-ecr-refresh.sh
+
+# Run once now to create initial registries.yaml
+/usr/local/bin/k3s-ecr-refresh.sh
+
+# Create systemd timer to refresh ECR credentials every 6 hours
+cat > /etc/systemd/system/k3s-ecr-refresh.service << 'SERVICEEOF'
+[Unit]
+Description=Refresh ECR credentials for k3s
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/k3s-ecr-refresh.sh
+SERVICEEOF
+
+cat > /etc/systemd/system/k3s-ecr-refresh.timer << 'TIMEREOF'
+[Unit]
+Description=Refresh ECR credentials every 6 hours
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+TIMEREOF
+
+systemctl daemon-reload
+systemctl enable --now k3s-ecr-refresh.timer
+
+echo "k3s master setup complete!"

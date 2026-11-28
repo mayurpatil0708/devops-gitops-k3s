@@ -1,0 +1,17 @@
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["app/tests"]
+pythonpath = ["app"]
+norecursedirs = [
+    ".git",
+    ".venv",
+    "app/.venv",
+    ".terraform",
+    "terraform",
+    "gitops",
+    "e2e_tests",
+    ".agents",
+    "__pycache__",
+    ".pytest_cache",
+]
+addopts = "--strict-markers --tb=short"

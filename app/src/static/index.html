@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaShop — Premium Tech Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<!-- Toast Container -->
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay" onclick="closeAllDrawers()"></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar" class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="navbar-inner">
+    <a class="brand" href="#" aria-label="NovaShop Home">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" fill="url(#brandGrad)" opacity="0.9"/>
+        <polygon points="14,7 21,11 21,19 14,23 7,19 7,11" fill="none" stroke="white" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="14" cy="15" r="3" fill="white"/>
+        <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="28" y2="28"><stop offset="0%" stop-color="#6c63ff"/><stop offset="100%" stop-color="#00d4aa"/></linearGradient></defs>
+      </svg>
+      <span>NovaShop</span>
+    </a>
+
+    <div class="navbar-search">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" id="search-input" placeholder="Search products, brands..." autocomplete="off" aria-label="Search products">
+    </div>
+
+    <div class="navbar-actions">
+      <button id="theme-btn" class="icon-btn" aria-label="Toggle theme" title="Toggle Dark/Light">
+        <svg id="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      </button>
+      <button class="icon-btn badge-btn" id="wishlist-btn" aria-label="Wishlist">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="badge" id="wishlist-count">0</span>
+      </button>
+      <button class="icon-btn badge-btn" id="cart-btn" aria-label="Shopping Cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="badge" id="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="hero-content">
+    <span class="hero-badge">✦ New Season Arrivals 2025</span>
+    <h1 class="hero-title">Discover <em>Premium</em><br>Tech & Lifestyle</h1>
+    <p class="hero-sub">Curated collection of the finest gadgets, smart home devices, and cutting-edge accessories.</p>
+    <div class="hero-actions">
+      <a href="#catalog" class="btn-primary hero-cta">
+        Shop Collection
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <div class="hero-stats">
+        <div class="stat"><span id="stat-products">12</span><small>Products</small></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span>Free</span><small>Shipping &gt;$50</small></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span>4.8★</span><small>Avg Rating</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-float">
+      <img src="/static/images/products/5.jpg" alt="Featured Product" onerror="this.style.display='none'">
+      <div class="hero-card-label">
+        <span>🔥 Best Seller</span>
+        <strong>Starting at $29</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATALOG ===== -->
+<main id="catalog" class="catalog">
+  <!-- Filter Bar -->
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-bar-inner">
+      <div class="category-pills" id="category-pills" role="group" aria-label="Filter by category">
+        <button class="pill active" data-category="All">All</button>
+      </div>
+      <div class="filter-controls">
+        <label class="toggle-label">
+          <input type="checkbox" id="in-stock-toggle" role="switch">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          In Stock
+        </label>
+        <div class="sort-wrapper">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+          <select id="sort-select" aria-label="Sort products">
+            <option value="featured">Featured</option>
+            <option value="price_asc">Price: Low → High</option>
+            <option value="price_desc">Price: High → Low</option>
+            <option value="rating_desc">Top Rated</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-wrapper">
+    <div class="products-header">
+      <p id="products-count" class="products-count"></p>
+    </div>
+    <div class="products-grid" id="products-grid" role="list" aria-label="Products"></div>
+    <div id="empty-state" class="empty-state" style="display:none">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <h3>No products found</h3>
+      <p>Try a different search or clear your filters</p>
+      <button class="btn-secondary" onclick="clearFilters()">Clear Filters</button>
+    </div>
+  </div>
+</main>
+
+<!-- ===== CART DRAWER ===== -->
+<div id="cart-drawer" class="drawer" role="dialog" aria-label="Shopping cart" aria-modal="true">
+  <div class="drawer-header">
+    <h2>Shopping Cart</h2>
+    <button class="close-btn" onclick="closeDrawer('cart')" aria-label="Close cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cart-items"></div>
+  <div class="drawer-footer" id="cart-footer">
+    <div class="promo-row">
+      <input type="text" id="promo-input" placeholder="Promo code" aria-label="Enter promo code">
+      <button class="btn-secondary sm" onclick="applyPromo()">Apply</button>
+    </div>
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+      <div class="summary-row discount" id="discount-row" style="display:none"><span>Discount</span><span id="cart-discount">-$0.00</span></div>
+      <div class="summary-row"><span>Tax (8.5%)</span><span id="cart-tax">$0.00</span></div>
+      <div class="summary-row total"><span>Total</span><span id="cart-total">$0.00</span></div>
+    </div>
+    <button class="btn-primary full" id="checkout-btn" onclick="checkout()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Checkout
+    </button>
+  </div>
+</div>
+
+<!-- ===== WISHLIST DRAWER ===== -->
+<div id="wishlist-drawer" class="drawer" role="dialog" aria-label="Wishlist" aria-modal="true">
+  <div class="drawer-header">
+    <h2>Wishlist</h2>
+    <button class="close-btn" onclick="closeDrawer('wishlist')" aria-label="Close wishlist">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="wishlist-items"></div>
+</div>
+
+<!-- ===== PRODUCT MODAL ===== -->
+<div id="product-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-name">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-panel">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ===== RECEIPT MODAL ===== -->
+<div id="receipt-modal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeReceiptModal()"></div>
+  <div class="modal-panel modal-sm">
+    <div class="modal-body" id="receipt-body"></div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-text">NovaShop</span>
+      <span class="footer-tag">Premium Tech & Lifestyle</span>
+    </div>
+    <div class="footer-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span>v<span id="footer-version">-</span></span>
+      <span>·</span>
+      <span id="footer-env">-</span>
+      <span>·</span>
+      <span id="footer-pod">-</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

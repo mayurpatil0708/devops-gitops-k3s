@@ -1,0 +1,28 @@
+# Terraform variables example
+# Copy to terraform.tfvars and fill in your values
+
+aws_region         = "ap-south-1"
+environment        = "dev"
+vpc_cidr           = "10.0.0.0/16"
+public_subnet_cidrs = ["10.0.1.0/24", "10.0.2.0/24"]
+ecr_repository_name = "fastapi-service"
+
+# GitHub OIDC - REQUIRED
+github_org = "your-github-org"
+github_repo = "your-github-repo"
+
+# EC2 instances
+instance_type = "t3.small"
+ssh_key_name  = "your-ssh-key-name"  # Must exist in AWS
+
+# Optional: Specify AMI ID for Ubuntu 24.04 LTS (will use latest if empty)
+ami_id = ""
+
+# k3s and ArgoCD versions
+k3s_version    = "v1.30.4+k3s1"
+argocd_version = "v2.12.5"
+
+# CloudWatch
+cloudwatch_log_retention_days = 30
+cpu_alarm_threshold           = 80
+cpu_alarm_evaluation_periods  = 3

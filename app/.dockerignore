@@ -1,0 +1,45 @@
+# Virtual environments
+.venv/
+venv/
+env/
+.venv*/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Tests, dev config & docs (not needed in runtime image)
+tests/
+pyproject.toml
+requirements-dev.txt
+README.md
+*.md
+
+# Secrets & local env files
+.env
+.env.*
+*.pem
+*.key
+
+# VCS, OS & editor metadata
+.git/
+.gitignore
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
